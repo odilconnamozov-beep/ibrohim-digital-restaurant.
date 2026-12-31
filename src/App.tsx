@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowDown,
@@ -29,7 +29,7 @@ const dishes = [
       "Сочный мраморный стейк с ароматными травами, нежным сливочным маслом и авторским соусом шеф-повара.",
     ingredients: "Говядина, розмарин, чеснок, сливочное масло, специи.",
     image:
-      "https://images.unsplash.com/photo-1544025162-d76694265947?w=1000&q=85",
+      "https://images.unsplash.com/photo-1544025162-d76694265947?w=1400&q=90",
     tag: "Выбор шефа",
   },
   {
@@ -41,7 +41,7 @@ const dishes = [
       "Нежная итальянская паста в сливочном соусе с пармезаном и свежей зеленью.",
     ingredients: "Паста, сливки, пармезан, чеснок, зелень.",
     image:
-      "https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=1000&q=85",
+      "https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=1400&q=90",
     tag: "Популярное",
   },
   {
@@ -53,7 +53,7 @@ const dishes = [
       "Изысканная итальянская буррата с сочными томатами, базиликом и оливковым маслом.",
     ingredients: "Буррата, томаты, базилик, оливковое масло.",
     image:
-      "https://images.unsplash.com/photo-1608039829572-78524f79c4c7?w=1000&q=85",
+      "https://images.unsplash.com/photo-1608039829572-78524f79c4c7?w=1400&q=90",
     tag: "Новинка",
   },
   {
@@ -65,7 +65,7 @@ const dishes = [
       "Свежие овощи, оливки, сыр фета и лёгкая заправка с лимоном.",
     ingredients: "Огурцы, томаты, фета, оливки, салат, лимон.",
     image:
-      "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=1000&q=85",
+      "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=1400&q=90",
     tag: "",
   },
   {
@@ -77,7 +77,7 @@ const dishes = [
       "Насыщенный шоколадный десерт с нежной текстурой и ягодным акцентом.",
     ingredients: "Шоколад, сливки, ягоды, какао.",
     image:
-      "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=1000&q=85",
+      "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=1400&q=90",
     tag: "Любимый десерт",
   },
   {
@@ -89,7 +89,7 @@ const dishes = [
       "Освежающий лимонад с натуральным цитрусом, мятой и лёгкой кислинкой.",
     ingredients: "Лимон, лайм, мята, сироп, газированная вода.",
     image:
-      "https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?w=1000&q=85",
+      "https://images.unsplash.com/photo-1513558161293-cdaf765edfd4?w=1400&q=90",
     tag: "",
   },
   {
@@ -101,7 +101,7 @@ const dishes = [
       "Обжаренные креветки с чесночным маслом, лимоном и ароматными травами.",
     ingredients: "Креветки, чеснок, масло, лимон, петрушка.",
     image:
-      "https://images.unsplash.com/photo-1625944525533-473f1a3d54e7?w=1000&q=85",
+      "https://images.unsplash.com/photo-1625944525533-473f1a3d54e7?w=1400&q=90",
     tag: "Выбор шефа",
   },
   {
@@ -113,7 +113,7 @@ const dishes = [
       "Тонкое тесто, томатный соус, моцарелла и свежий базилик.",
     ingredients: "Тесто, томаты, моцарелла, базилик.",
     image:
-      "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=1000&q=85",
+      "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=1400&q=90",
     tag: "",
   },
 ];
@@ -127,11 +127,30 @@ function App() {
   const [activeCategory, setActiveCategory] = useState("Все блюда");
   const [selectedDish, setSelectedDish] =
     useState<(typeof dishes)[number] | null>(null);
+  const [heroIndex, setHeroIndex] = useState(0);
+
+  const heroDishes = dishes.slice(0, 5);
+  const activeHeroDish = heroDishes[heroIndex];
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setHeroIndex((current) => (current + 1) % heroDishes.length);
+    }, 5500);
+
+    return () => window.clearInterval(timer);
+  }, [heroDishes.length]);
 
   const filteredDishes =
     activeCategory === "Все блюда"
       ? dishes
       : dishes.filter((dish) => dish.category === activeCategory);
+
+  const changeHero = (direction: number) => {
+    setHeroIndex(
+      (current) =>
+        (current + direction + heroDishes.length) % heroDishes.length
+    );
+  };
 
   return (
     <main>
@@ -197,6 +216,77 @@ function App() {
           </motion.a>
         </motion.div>
 
+        <div className="hero-dish-stage">
+          <AnimatePresence mode="wait">
+            <motion.div
+              className="hero-dish-visual"
+              key={activeHeroDish.id}
+              initial={{
+                opacity: 0,
+                x: 100,
+                scale: 0.72,
+                rotate: -12,
+              }}
+              animate={{
+                opacity: 1,
+                x: 0,
+                scale: 1,
+                rotate: 0,
+              }}
+              exit={{
+                opacity: 0,
+                x: -90,
+                scale: 0.78,
+                rotate: 10,
+              }}
+              transition={{
+                duration: 1.1,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+            >
+              <motion.img
+                src={activeHeroDish.image}
+                alt={activeHeroDish.name}
+                animate={{
+                  y: [0, -13, 0],
+                  scale: [1, 1.035, 1],
+                }}
+                transition={{
+                  duration: 5,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
+              />
+
+              <div className="hero-dish-caption">
+                <span>ИЗЫСКАННЫЙ ВЫБОР</span>
+                <h2>{activeHeroDish.name}</h2>
+                <p>
+                  {activeHeroDish.price} <small>с.</small>
+                </p>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+
+          <div className="hero-dish-controls">
+            <button
+              onClick={() => changeHero(-1)}
+              aria-label="Предыдущее блюдо"
+            >
+              <ArrowLeft size={18} />
+            </button>
+            <span>
+              0{heroIndex + 1} / 0{heroDishes.length}
+            </span>
+            <button
+              onClick={() => changeHero(1)}
+              aria-label="Следующее блюдо"
+            >
+              <ArrowRight size={18} />
+            </button>
+          </div>
+        </div>
+
         <div className="hero-bottom">
           <span>ПРЕМИАЛЬНЫЙ РЕСТОРАН</span>
           <a href="#menu">
@@ -227,7 +317,9 @@ function App() {
         <div className="section-heading">
           <div>
             <div className="intro-label">02 / НАШЕ МЕНЮ</div>
-            <h2>Вкусные <i>открытия.</i></h2>
+            <h2>
+              Вкусные <i>открытия.</i>
+            </h2>
           </div>
           <p>
             Выберите блюдо, чтобы узнать
@@ -241,7 +333,9 @@ function App() {
             <button
               key={category}
               className={
-                activeCategory === category ? "category active" : "category"
+                activeCategory === category
+                  ? "category active"
+                  : "category"
               }
               onClick={() => setActiveCategory(category)}
             >
@@ -261,23 +355,38 @@ function App() {
                 initial={{ opacity: 0, y: 25 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.94 }}
-                transition={{ duration: 0.4, delay: index * 0.04 }}
+                transition={{
+                  duration: 0.4,
+                  delay: index * 0.04,
+                }}
                 whileHover={{ y: -7 }}
               >
                 <div className="dish-image-wrap">
-                  <img src={dish.image} alt={dish.name} loading="lazy" />
-                  {dish.tag && <span className="dish-tag">{dish.tag}</span>}
+                  <img
+                    src={dish.image}
+                    alt={dish.name}
+                    loading="lazy"
+                  />
+                  {dish.tag && (
+                    <span className="dish-tag">{dish.tag}</span>
+                  )}
                   <span className="dish-plus">
                     <Plus size={20} />
                   </span>
                 </div>
+
                 <div className="dish-info">
                   <div>
-                    <span className="dish-category">{dish.category}</span>
+                    <span className="dish-category">
+                      {dish.category}
+                    </span>
                     <h3>{dish.name}</h3>
                   </div>
-                  <span className="dish-price">{dish.price} <small>с.</small></span>
+                  <span className="dish-price">
+                    {dish.price} <small>с.</small>
+                  </span>
                 </div>
+
                 <div className="dish-hint">
                   Подробнее о блюде <ArrowRight size={13} />
                 </div>
@@ -347,7 +456,10 @@ function App() {
               </button>
 
               <div className="modal-image">
-                <img src={selectedDish.image} alt={selectedDish.name} />
+                <img
+                  src={selectedDish.image}
+                  alt={selectedDish.name}
+                />
               </div>
 
               <div className="modal-content">
@@ -358,7 +470,10 @@ function App() {
                 <p>{selectedDish.description}</p>
                 <div className="modal-divider" />
                 <span className="ingredients-label">СОСТАВ</span>
-                <p className="ingredients">{selectedDish.ingredients}</p>
+                <p className="ingredients">
+                  {selectedDish.ingredients}
+                </p>
+
                 <div className="modal-bottom">
                   <span>
                     {selectedDish.price} <small>с.</small>
