@@ -5,8 +5,6 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowRight,
-  Clock,
-  MapPin,
   Plus,
   Sparkles,
   X,
